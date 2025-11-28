@@ -1,0 +1,59 @@
+# Build output
+/build/
+/build/*
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+Makefile
+install_manifest.txt
+CTestTestfile.cmake
+Testing/
+
+# Visual Studio files
+*.sln
+*.vcxproj*
+*.vcxproj.filters
+*.vcxproj.user
+*.user
+*.sdf
+*.ipch
+*.opensdf
+*.pdb
+
+# Executables and object files
+*.exe
+*.dll
+*.so
+*.dylib
+*.lib
+*.obj
+*.o
+
+# Logs and temp files
+*.log
+*.tmp
+*.temp
+*.cache
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Other
+*.swp
+*.bak
+
+# Ignore build artifacts from other tools
+bin/
+obj/
+
+# Keep README.md, source files and CMakeLists.txt tracked
+# (no explicit include needed; comment for clarity)

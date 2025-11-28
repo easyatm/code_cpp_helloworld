@@ -1,0 +1,83 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "生成项目",
+            "type": "process",
+            "isBuildCommand": true,
+            "command": "cmake",
+            "args": ["--build","build", "--config", "Debug"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "echo": false,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": false
+            },
+            "problemMatcher": ["$msCompile"]
+        },
+        {
+            "label": "配置项目",
+            "type": "process",
+            "command": "cmake",
+            "args": ["-S", ".", "-B", "build", "-DDEBUG_APP=ON"],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "presentation": {
+                "echo": false,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": ["$msCompile"]
+        },
+        {
+            "label": "清理项目",
+            "type": "process",
+            "command": "cmd",
+            "args": ["/c", "if exist build rmdir /s /q build"],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "presentation": {
+                "echo": false,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": ["$msCompile"]
+        },
+        {
+            "label": "重新生成项目",
+            "type": "process",
+            "command": "cmd",
+            "args": ["/c", "echo 重新生成完成"],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "presentation": {
+                "echo": false,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false
+            },
+            "problemMatcher": ["$msCompile"],
+            "dependsOn": ["清理项目", "配置项目", "生成项目"],
+            "dependsOrder": "sequence"
+        }
+    ]
+}
