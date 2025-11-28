@@ -1,78 +1,57 @@
 # code_cpp_helloworld
 
-简要说明：这是一个使用 CMake 配置的 Windows C++ 示例项目（Hello World）。项目演示了最小的 C++ 可执行文件生成和通过 CMake 构建的流程，适合作为入门或 CI 测试用例。
+本项目的重点：在 **Visual Studio Code** 中配置和使用 `tasks.json`（任务）与 `launch.json`（启动/调试配置），配合 CMake 生成并调试一个最小的 C++ 可执行文件。
 
-**目录结构**
+**仓库概要**
 - `CMakeLists.txt`：CMake 构建脚本
-- `src/`：源代码目录，包含 `main.cpp`
-- `build/`：CMake 输出目录（通常由 CMake 创建并忽略提交）
+- `src/main.cpp`：示例程序
+- `build/`：CMake 生成的输出（建议加入 `.gitignore`）
+- `.vscode/tasks.json`：定义了常用构建/清理/配置任务（仓库已包含）
+- `.vscode/launch.json`：调试配置（下面有示例）
 
-**要求**
-- Windows（已在该仓库用 Visual Studio/CMake 配置）
-- 安装 CMake（建议 3.20+）
-- 安装支持的编译器（例如 Visual Studio）
+如果你的目标是教别人如何在 VS Code 中定义任务与启动项，这份仓库示例已经包含可直接使用的 `tasks.json`（用于配置、构建、清理与复合任务）。下面说明如何使用与配置。
 
-**本地构建（推荐，PowerShell）**
-```powershell
-# 配置（生成 build 目录并准备项目）
-cmake -S . -B build -DDEBUG_APP=ON
+**快速开始（在 VS Code 中）**
+- 打开项目文件夹：`File > Open Folder...`，选择本仓库根目录。
+- 首次使用建议先运行 `配置项目` 任务，生成 `build/` 目录：按 `Ctrl+Shift+P` 输入 `Tasks: Run Task`，选择 `配置项目`。
+- 然后运行 `生成项目`（或使用快捷键 `Ctrl+Shift+B`，若已将某任务标记为默认构建任务）。
 
-# 构建（默认 Debug 配置）
-cmake --build build --config Debug
+**如何运行任务**
+- 打开命令面板 `Ctrl+Shift+P`，输入 `Tasks: Run Task`，选择希望执行的任务（例如 `生成项目`、`清理项目`、`重新生成项目`）。
+- 默认构建任务：`Ctrl+Shift+B` 会运行 `tasks.json` 中 `group.kind == "build"` 且 `isDefault == true` 的任务（示例中为 `生成项目`）。
+
+**调试（launch.json 示例）**
+将 `preLaunchTask` 指向 `生成项目`，确保在启动调试前可执行文件已构建。仓库根目录下的 `.vscode/launch.json` 包含一个 Windows/MSVC 的配置示例如下：
+
+```jsonc
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Debug HelloWorld (Windows)",
+			"type": "cppvsdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}/build/Debug/HelloWorld.exe",
+			"args": [],
+			"cwd": "${workspaceFolder}",
+			"stopAtEntry": false,
+			"preLaunchTask": "生成项目"
+		}
+	]
+}
 ```
 
-构建完成后，可在 `build\Debug\` 下找到 `HelloWorld.exe`（或按生成输出路径）。运行示例：
-```powershell
-.
-& .\build\Debug\HelloWorld.exe
-```
+说明：
+- `type`: 在 Windows + MSVC 下使用 `cppvsdbg`；若使用 `gdb`/`lldb`（如 MinGW/WSL）请改为 `cppdbg` 并调整相应 `miDebuggerPath`。
+- `program`: 指向编译生成的可执行文件路径（根据你的 CMake 输出目录调整）。
+- `preLaunchTask`: 指定在开始调试前自动运行的任务（本仓库中的 `生成项目`）。
 
-**常见任务**
-- 清理构建目录（Windows 命令提示符）:
-```powershell
-if (Test-Path build) { Remove-Item -Recurse -Force build }
-```
+**如何让 `launch.json` 找到正确的可执行**
+- 如果你的 CMake 配置生成到不同目录（例如 `build/bin` 或使用多配置生成器），请修改 `program` 指向正确输出路径。你也可以使用变量或在 CMake 中固定输出目录。
 
-**发布到 GitHub（示例流程）**
-1. 在本地创建仓库（如果还没初始化）：
-```powershell
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-```
-2. 在 GitHub 创建远程仓库并推送（两种常用方式）：
+**示例流程（从 VS Code 里）**
+1. 打开命令面板 -> `Tasks: Run Task` -> `配置项目`（只需做一次或在需要时）。
+2. 按 `F5`（或点击调试面板的绿色运行按钮）启动调试，VS Code 将先执行 `preLaunchTask`（即 `生成项目`），然后启动调试会话。
 
-- 使用 GitHub网站：创建仓库后，运行：
-```powershell
-git remote add origin https://github.com/<your-username>/<repo>.git
-git push -u origin main
-```
-
-- 使用 GitHub CLI (`gh`)：
-```powershell
-gh repo create <repo> --public --source=. --remote=origin --push
-```
-
-3. 创建 Release（示例）：
-```powershell
-git tag -a v0.1.0 -m "v0.1.0"
-git push origin v0.1.0
-# 或者使用 gh
-gh release create v0.1.0 --title "v0.1.0" --notes "First release"
-```
-
-**贡献**
-- 欢迎提交 Issue 或 Pull Request。提交前请说明变更目的和复现步骤。
-
-**许可**
-- 如果你希望将项目以开源形式发布，请在仓库添加合适的 `LICENSE` 文件（例如 MIT、Apache-2.0 等）。
-
----
-
-如果需要，我可以：
-- 帮你把仓库初始化并推送到 GitHub（需要你的 repo URL 或授权 gh CLI）。
-- 添加示例 `LICENSE` 文件（例如 MIT）。
-- 添加 CI 配置（如 GitHub Actions 的 CMake 构建）
-
-请告诉我你想要的下一步。 
+**可选：使用 CMake Tools 扩展**
+- 若想要更自动化、图形化的 CMake 支持（选择编译器、配置、调试目标），可以安装 Microsoft 的 `CMake Tools` 扩展。该扩展会自动检测 CMake 配置，提供 "Build"/"Configure"/"Debug" 按钮，并能生成更复杂的 `launch.json`。

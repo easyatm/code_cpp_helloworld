@@ -11,7 +11,7 @@
             "cwd": "${workspaceFolder}",
             "environment": [],
             "console": "integratedTerminal",
-            "preLaunchTask": "生成项目"
+            "preLaunchTask": "生成项目",
         }
     ]
 }
